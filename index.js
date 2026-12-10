@@ -1,6 +1,9 @@
 const https = require("https");
 const fs = require("fs");
+const db = require("./db.js");
 const options = {key: fs.readFileSync('privatekey.pem'), cert: fs.readFileSync('certificate.pem')};
+
+db.loadUserDBMessages("67");
 
 const server = https.createServer(options, (request, response) =>
 {
