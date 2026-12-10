@@ -18,7 +18,7 @@ function loadUserDBMessages(userID){
 				var k2 = fs.readdirSync("Messages/"+k[i].name+"/", {withFileTypes:true});
 				var fin = [];
 				for(let l in k2){
-					if(k2[l].name != messages.csv){
+					if(k2[l].name != "messages.csv"){
 						fin.push(fs.readFileSync("Messages/"+k[i].name+"/"+k2[l].name));
 					}
 				}
@@ -47,7 +47,33 @@ function writeUserDBMessage(userID, messageJSON){
 	if(dirname == ""){
 		return false; //The userID does not exist; we are sending messages into the void.
 	}
-	var 
-		
+	var nextm = 0;
+	try{
+		var m = fs.readFileSync(dirname+"/messages.csv").split("\n");
+		nextm = m[m.length-1].split(",")[0]+1;
+	}catch{
+		nextm=math.floor(new Date().getTime() / 1000);
+	}
+	while(((k,dn)=>{try{fs.readFileSync(dn+"/message"+k+".json")}catch{return 0;}return 1;})(nextm,dirname))
+		nextm++;
+	mn=dirname+"/message"+nextm+".json";
+	fs.writeFileSync(mn, messageJSON);
+	fs.appendFileSync(dirname+"/messages.csv", nextm+","+math.floor(new Date().getTime() / 1000)+"\n");
+	return true;
 }
-module.exports = {loadUserDBMessages};
+function doesUserExist(userID){
+	try{
+		var k = fs.readdirSync("Messages/", {withFileTypes:true});
+	}catch{
+		return false;
+	}
+	for(let i in k){
+		if(k[i].isDirectory()){
+			if(k[i].name == "to"+userID){
+				return true;
+			}
+		}
+	}
+	return false;
+}
+module.exports = {loadUserDBMessages, writeUserDBMessage, doesUserExist};
